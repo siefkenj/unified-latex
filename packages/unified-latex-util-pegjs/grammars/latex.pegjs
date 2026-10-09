@@ -43,7 +43,8 @@ document "document"
 math "math" = x:math_token* { return x.flatMap((x) => x); }
 
 token "token"
-    = special_macro
+    = href_macro
+    / special_macro
     / macro
     / full_comment
     / group
@@ -75,7 +76,8 @@ parbreak "parbreak"
     ) { return createNode("parbreak"); }
 
 math_token "math token"
-    = special_macro
+    = math_href_macro
+    / special_macro
     / macro
     / full_comment
     // Groups inherit math mode. Macros whose arguments are in text mode (e.g. `\text{...}`)
@@ -149,6 +151,8 @@ special_macro "special macro" // for the special macros like \[ \] and \begin{} 
     / verbatim_listings
     // verbatim macro in minted package
     / verbatim_minted
+    // url macros
+    / url_macro
     // verbatim environment
     / verbatim_minted_environment
     / verbatim_environment_with_optional_arg
@@ -241,6 +245,104 @@ verbatim_minted "verbatim minted"
                 ...[].concat(verbatim),
             ];
         }
+
+url_macro "url macro"
+    = escape
+        macro:("url" / "nolinkurl" / "hyperbaseurl")
+        !char
+        sp_nl*
+        arg:raw_url_group {
+            return createNode("macro", {
+                content: macro,
+                args: [arg],
+            });
+        }
+
+href_macro "href macro"
+    = args:href_arguments text:normal_arg {
+            return createNode("macro", { content: "href", args: [...args, text] });
+        }
+
+math_href_macro "math href macro"
+    = args:href_arguments g:math_group {
+            const text = {
+                type: "argument",
+                openMark: "{",
+                closeMark: "}",
+                content: g.content,
+                position: g.position,
+            };
+            return createNode("macro", { content: "href", args: [...args, text] });
+        }
+
+href_arguments
+    = escape
+        "href"
+        !char
+        sp_nl*
+        opt:optional_arg?
+        sp_nl*
+        url:raw_url_group
+        sp_nl* {
+            return [
+                opt || {
+                    type: "argument",
+                    openMark: "",
+                    closeMark: "",
+                    content: [],
+                },
+                url,
+            ];
+        }
+
+raw_url_group "raw url group"
+    = begin_group chars:raw_url_group_char* end_group {
+        return createNode("argument", {
+            openMark: "{",
+            closeMark: "}",
+            content: [createNode("string", { content: chars.join("") })],
+        });
+    }
+
+raw_url_group_char
+    = begin_group c:raw_url_group_char* end_group {
+        return "{" + c.join("") + "}";
+    }
+    / !end_group x:. {
+        return x;
+    }
+
+optional_arg "optional argument"
+    = "["
+        o:(
+            !(
+                    end:token
+                        & {
+                                return (
+                                    end.type === "string" && end.content === "]"
+                                );
+                            }
+                )
+                x:token { return x; }
+        )*
+        "]" {
+            return createNode("argument", {
+                openMark: "[",
+                closeMark: "]",
+                content: o.flatMap((x) => x),
+            });
+        }
+
+normal_arg "normal argument"
+    = g:group {
+        return createNode("argument", {
+            openMark: "{",
+            closeMark: "}",
+            content: g.content,
+        });
+    }
+
+sp_nl = sp / nl
 
 verbatim_minted_environment "verbatim minted environment"
     = begin_env

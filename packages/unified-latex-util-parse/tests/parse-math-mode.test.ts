@@ -1040,8 +1040,6 @@ describe("unified-latex-util-parse math mode", () => {
             "\\ref{a_b c}",
             "\\eqref{a_b c}",
             "\\cite{a_b c}",
-            "\\url{a_b c}",
-            "\\href{a_b c}{x}",
             "\\includegraphics{a_b c}",
             "\\tag{a_b c}",
         ])("parses the text in %s in text mode", (macro) => {
@@ -1057,6 +1055,23 @@ describe("unified-latex-util-parse math mode", () => {
             expect(printRaw(ast)).toEqual(src);
             expect(modeInconsistencies(ast)).toEqual([]);
         });
+
+        it.each(["\\url{a_b c}", "\\nolinkurl{a_b c}", "\\href{a_b c}{x}"])(
+            "keeps the URL in %s as a raw string",
+            (macro) => {
+                const src = `$${macro}$`;
+                const ast = parse(src);
+                const strings: string[] = [];
+                visit(ast, (node) => {
+                    if (match.anyString(node)) {
+                        strings.push(node.content);
+                    }
+                });
+                expect(strings).toContain("a_b c");
+                expect(printRaw(ast)).toEqual(src);
+                expect(modeInconsistencies(ast)).toEqual([]);
+            }
+        );
 
         it("does not take a box specification as the content of a TeX box", () => {
             for (const src of [
