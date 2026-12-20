@@ -23,7 +23,7 @@
         "@unified-latex/unified-latex-util-trim": "^1.8.4",
         "@unified-latex/unified-latex-util-visit": "^1.8.4",
         "cssesc": "^3.0.0",
-        "unified": "^10.1.2",
+        "unified": "^11.0.5",
         "unified-lint-rule": "^3.0.1",
         "vfile": "^6.0.3",
         "vfile-message": "^4.0.2",
