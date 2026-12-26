@@ -8,7 +8,7 @@
         "@unified-latex/unified-latex-types": "^1.8.4",
         "@unified-latex/unified-latex-util-match": "^1.8.4",
         "@unified-latex/unified-latex-util-visit": "^1.8.4",
-        "unified": "^10.1.2"
+        "unified": "^11.0.5"
     },
     "files": [
         "dist/**/*.ts",

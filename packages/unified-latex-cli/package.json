@@ -31,7 +31,7 @@
         "rehype-stringify": "^9.0.4",
         "remark-stringify": "^10.0.3",
         "text-table": "^0.2.0",
-        "unified": "^10.1.2",
+        "unified": "^11.0.5",
         "unified-engine": "^10.1.0"
     },
     "files": [

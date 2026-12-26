@@ -79,7 +79,7 @@ export const unifiedLatexFromString: Plugin<PluginOptions[], string, Ast.Root> =
 
         const parser: Parser<Ast.Root> = (str) => {
             const file = fullParser.processSync({ value: str });
-            return file.result;
+            return file.result as Ast.Root;
         };
 
         Object.assign(this, { Parser: parser });

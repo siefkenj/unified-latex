@@ -1,5 +1,5 @@
 import * as Ast from "@unified-latex/unified-latex-types";
-import { type FrozenProcessor, unified } from "unified";
+import { unified } from "unified";
 import { unifiedLatexFromString } from "./plugin-from-string";
 import type { PluginOptions } from "./plugin-from-string";
 
@@ -19,9 +19,7 @@ export function parse(str: string): Ast.Root {
  * @returns The default `unified-latex` parser if `options` is `undefined`, or a
  * newly created `unified-latex` parser with the provided `options`.
  */
-export function getParser(
-    options?: PluginOptions
-): FrozenProcessor<Ast.Root, Ast.Root, Ast.Root, void> {
+export function getParser(options?: PluginOptions) {
     return options
         ? unified().use(unifiedLatexFromString, options).freeze()
         : parser;
